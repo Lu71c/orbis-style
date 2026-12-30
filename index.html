@@ -2,21 +2,21 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Maison Brera | Atelier Privato &amp; Hair-Clinic Milano</title>
     <meta name="description" content="Salone di lusso e hair-clinic a Milano Brera. Prenota la tua seduta esclusiva con tricocamera 200x, Japanese Head Spa e colorazione bio-tech.">
-    
+
     <!-- Preload prioritario dell'immagine Hero (uno.webp) per Largest Contentful Paint (LCP) -->
     <link rel="preload" as="image" href="img/uno.webp" fetchpriority="high">
-    
+
     <!-- Google Fonts: Cormorant Garamond (Editoriale) & Plus Jakarta Sans (UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    
+
     <!-- CSS Esterno per la Mappa Interattiva (Leaflet) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    
+
     <!-- CSS Esterno Principale -->
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -24,7 +24,7 @@
 
     <!-- 1. Top Bar / Announcement Strip -->
     <!-- ORBIS-SECTION: announcement | Barra Annunci & Tricocamera -->
-    <div class="announcement-strip">
+    <div class="announcement-strip" data-orbis-section="announcement">
         <!-- ORBIS-DESC --><p>Atelier Privato su Appuntamento • Via Brera 18, Milano • <strong>Consulenza con Tricocamera 200x Inclusa</strong></p><!-- /ORBIS-DESC -->
     </div>
     <!-- /ORBIS-SECTION: announcement -->
@@ -45,7 +45,7 @@
                 </ul>
             </nav>
             <div class="header-actions">
-                <button id="mobile-menu-btn" class="menu-toggle" aria-label="Apri menu">
+                <button type="button" id="mobile-menu-btn" class="menu-toggle" aria-label="Apri menu" aria-expanded="false">
                     <span class="hamburger"></span>
                 </button>
             </div>
@@ -55,7 +55,7 @@
     <main>
         <!-- 3. Hero Section Immersiva (uno.webp) -->
         <!-- ORBIS-SECTION: hero | Hero & Copertina Principale -->
-        <section id="hero" class="hero-section" style="background-image: url('img/uno.webp');">
+        <section id="hero" class="hero-section" data-orbis-section="hero" style="background-image: url('img/uno.webp');">
             <div class="hero-overlay"></div>
             <div class="hero-content">
                 <!-- ORBIS-SUBTITLE --><span class="badge-location">Milano, Quadrilatero</span><!-- /ORBIS-SUBTITLE -->
@@ -71,7 +71,7 @@
 
         <!-- 4. The Atelier Trust Strip -->
         <!-- ORBIS-SECTION: trust | Garanzie & Atelier Trust Strip -->
-        <section id="trust" class="trust-strip">
+        <section id="trust" class="trust-strip" data-orbis-section="trust">
             <div class="trust-container">
                 <div class="trust-item">
                     <!-- ORBIS-TITLE --><h3 class="trust-title">Microcamera 200x</h3><!-- /ORBIS-TITLE -->
@@ -95,21 +95,21 @@
 
         <!-- 5. Diagnostic Advisor (Quiz) — Fondo Salvia Notturno Vellutato -->
         <!-- ORBIS-SECTION: diagnostic-quiz | Diagnostic Advisor 2.0 (Quiz) -->
-        <section id="diagnostic-quiz" class="diagnostic-section bg-sage-deep">
+        <section id="diagnostic-quiz" class="diagnostic-section bg-sage-deep" data-orbis-section="diagnostic-quiz">
             <div class="section-header text-inverse">
                 <!-- ORBIS-TITLE --><h2>Diagnostic Advisor 2.0</h2><!-- /ORBIS-TITLE -->
                 <!-- ORBIS-DESC --><p>Trova il protocollo perfetto per le tue esigenze in 3 semplici passaggi.</p><!-- /ORBIS-DESC -->
             </div>
-            
+
             <div class="quiz-container" id="quiz-engine">
                 <!-- Step 1 -->
                 <div class="quiz-step active" id="step-1">
                     <h3>1. Qual è il tuo obiettivo principale oggi?</h3>
                     <div class="quiz-options">
-                        <button class="quiz-btn" data-goal="luce">Schiaritura &amp; Luce Fredda</button>
-                        <button class="quiz-btn" data-goal="detox">Detox &amp; Benessere Cute</button>
-                        <button class="quiz-btn" data-goal="rigenerazione">Rigenerazione Strutturale</button>
-                        <button class="quiz-btn" data-goal="glow">Glass Skin &amp; Sguardo</button>
+                        <button type="button" class="quiz-btn" data-goal="luce">Schiaritura &amp; Luce Fredda</button>
+                        <button type="button" class="quiz-btn" data-goal="detox">Detox &amp; Benessere Cute</button>
+                        <button type="button" class="quiz-btn" data-goal="rigenerazione">Rigenerazione Strutturale</button>
+                        <button type="button" class="quiz-btn" data-goal="glow">Glass Skin &amp; Sguardo</button>
                     </div>
                 </div>
 
@@ -117,9 +117,9 @@
                 <div class="quiz-step hidden" id="step-2">
                     <h3>2. Qual è lo stato attuale di partenza?</h3>
                     <div class="quiz-options">
-                        <button class="quiz-btn" data-state="naturale">Naturale / Mai Trattato</button>
-                        <button class="quiz-btn" data-state="trattato">Trattato / Decolorato</button>
-                        <button class="quiz-btn" data-state="sensibile">Cute Sensibile / Anomalie</button>
+                        <button type="button" class="quiz-btn" data-state="naturale">Naturale / Mai Trattato</button>
+                        <button type="button" class="quiz-btn" data-state="trattato">Trattato / Decolorato</button>
+                        <button type="button" class="quiz-btn" data-state="sensibile">Cute Sensibile / Anomalie</button>
                     </div>
                 </div>
 
@@ -129,8 +129,8 @@
                         <span class="verdict-badge">Protocollo Consigliato</span>
                         <h3 id="verdict-title">Risultato Diagnosi</h3>
                         <p id="verdict-desc">Analizzando le tue risposte...</p>
-                        <button class="btn btn-primary" id="btn-apply-verdict" data-orbis-track="quiz-applica-protocollo" data-orbis-label="Quiz: Aggiungi Protocollo Consigliato">Aggiungi Protocollo alla Seduta</button>
-                        <button class="btn-text" id="btn-reset-quiz">Ripeti il test</button>
+                        <button type="button" class="btn btn-primary" id="btn-apply-verdict" data-orbis-track="quiz-applica-protocollo" data-orbis-label="Quiz: Aggiungi Protocollo Consigliato">Aggiungi Protocollo alla Seduta</button>
+                        <button type="button" class="btn-text" id="btn-reset-quiz">Ripeti il test</button>
                     </div>
                 </div>
             </div>
@@ -140,15 +140,15 @@
         <!-- 6. Menu dei Rituali & Servizi -->
         <section id="menu-rituali" class="menu-section bg-soft">
             <!-- ORBIS-SECTION: rituali-intro | Menu Rituali - Intestazione -->
-            <div class="section-header">
+            <div class="section-header" data-orbis-section="rituali-intro">
                 <!-- ORBIS-TITLE --><h2>I Nostri Rituali</h2><!-- /ORBIS-TITLE -->
                 <!-- ORBIS-DESC --><p>Componi la tua seduta. I tempi e i costi verranno calcolati automaticamente.</p><!-- /ORBIS-DESC -->
-                
+
                 <!-- Toggle Tier Pricing Dinamico -->
                 <div class="stylist-toggle-wrapper">
                     <span class="toggle-label active" id="label-senior">Senior Stylist</span>
                     <label class="switch">
-                        <input type="checkbox" id="stylist-level-toggle">
+                        <input type="checkbox" id="stylist-level-toggle" aria-label="Seleziona livello Stylist">
                         <span class="slider round"></span>
                     </label>
                     <span class="toggle-label" id="label-director">Artistic Director</span>
@@ -156,21 +156,21 @@
             </div>
             <!-- /ORBIS-SECTION: rituali-intro -->
 
-            <!-- Filtri Categoria -->
+            <!-- Filtri Categoria (Tracciati staticamente per la Console) -->
             <div class="category-filters">
-                <button class="filter-btn active" data-filter="all">Tutti</button>
-                <button class="filter-btn" data-filter="forma">Taglio &amp; Forma</button>
-                <button class="filter-btn" data-filter="colore">Colorazione</button>
-                <button class="filter-btn" data-filter="cura">Cura &amp; Head Spa</button>
-                <button class="filter-btn" data-filter="viso">Viso &amp; Sguardo</button>
+                <button type="button" class="filter-btn active" data-filter="all" data-orbis-track="filtro-rituali-all" data-orbis-label="Filtro Rituali: Tutti">Tutti</button>
+                <button type="button" class="filter-btn" data-filter="forma" data-orbis-track="filtro-rituali-forma" data-orbis-label="Filtro Rituali: Taglio &amp; Forma">Taglio &amp; Forma</button>
+                <button type="button" class="filter-btn" data-filter="colore" data-orbis-track="filtro-rituali-colore" data-orbis-label="Filtro Rituali: Colorazione">Colorazione</button>
+                <button type="button" class="filter-btn" data-filter="cura" data-orbis-track="filtro-rituali-cura" data-orbis-label="Filtro Rituali: Cura &amp; Head Spa">Cura &amp; Head Spa</button>
+                <button type="button" class="filter-btn" data-filter="viso" data-orbis-track="filtro-rituali-viso" data-orbis-label="Filtro Rituali: Viso &amp; Sguardo">Viso &amp; Sguardo</button>
             </div>
 
             <!-- Grid delle Card Trattamenti -->
             <div class="rituals-grid">
-                
+
                 <!-- Card 1 -->
                 <!-- ORBIS-SECTION: rituale-balayage | Rituale 1 - Balayage Couture & Gloss -->
-                <article class="ritual-card" data-category="colore" data-id="balayage-signature" data-name="Balayage Couture &amp; Gloss Schiarente" data-duration="120" data-price-senior="190" data-price-director="245">
+                <article class="ritual-card" data-orbis-section="rituale-balayage" data-category="colore" data-id="balayage-signature" data-name="Balayage Couture &amp; Gloss Schiarente" data-duration="120" data-price-senior="190" data-price-director="245">
                     <div class="card-header">
                         <span class="duration-badge">120 min</span>
                         <!-- ORBIS-TITLE --><h3>Balayage Couture &amp; Gloss</h3><!-- /ORBIS-TITLE -->
@@ -182,15 +182,15 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('balayage-signature')" data-orbis-track="scheda-balayage" data-orbis-label="Scheda: Balayage Couture">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-balayage" data-orbis-label="Seduta: Balayage Couture">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('balayage-signature')" data-orbis-track="scheda-balayage" data-orbis-label="Scheda: Balayage Couture">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-balayage" data-orbis-label="Seduta: Balayage Couture">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-balayage -->
 
                 <!-- Card 2 -->
                 <!-- ORBIS-SECTION: rituale-taglio | Rituale 2 - Taglio Sartoriale -->
-                <article class="ritual-card" data-category="forma" data-id="taglio-architettonico" data-name="Taglio Sartoriale &amp; Piega Memory" data-duration="60" data-price-senior="75" data-price-director="95">
+                <article class="ritual-card" data-orbis-section="rituale-taglio" data-category="forma" data-id="taglio-architettonico" data-name="Taglio Sartoriale &amp; Piega Memory" data-duration="60" data-price-senior="75" data-price-director="95">
                     <div class="card-header">
                         <span class="duration-badge">60 min</span>
                         <!-- ORBIS-TITLE --><h3>Taglio Sartoriale</h3><!-- /ORBIS-TITLE -->
@@ -202,15 +202,15 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('taglio-architettonico')" data-orbis-track="scheda-taglio" data-orbis-label="Scheda: Taglio Sartoriale">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-taglio" data-orbis-label="Seduta: Taglio Sartoriale">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('taglio-architettonico')" data-orbis-track="scheda-taglio" data-orbis-label="Scheda: Taglio Sartoriale">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-taglio" data-orbis-label="Seduta: Taglio Sartoriale">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-taglio -->
 
                 <!-- Card 3 -->
                 <!-- ORBIS-SECTION: rituale-head-spa | Rituale 3 - Japanese Head Spa -->
-                <article class="ritual-card" data-category="cura" data-id="japanese-head-spa" data-name="Scalp Detox &amp; Shiatsu Head Spa" data-duration="45" data-price-senior="85" data-price-director="110">
+                <article class="ritual-card" data-orbis-section="rituale-head-spa" data-category="cura" data-id="japanese-head-spa" data-name="Scalp Detox &amp; Shiatsu Head Spa" data-duration="45" data-price-senior="85" data-price-director="110">
                     <div class="card-header">
                         <span class="duration-badge">45 min</span>
                         <!-- ORBIS-TITLE --><h3>Japanese Head Spa</h3><!-- /ORBIS-TITLE -->
@@ -222,15 +222,15 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('japanese-head-spa')" data-orbis-track="scheda-head-spa" data-orbis-label="Scheda: Japanese Head Spa">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-head-spa" data-orbis-label="Seduta: Japanese Head Spa">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('japanese-head-spa')" data-orbis-track="scheda-head-spa" data-orbis-label="Scheda: Japanese Head Spa">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-head-spa" data-orbis-label="Seduta: Japanese Head Spa">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-head-spa -->
 
                 <!-- Card 4 -->
                 <!-- ORBIS-SECTION: rituale-ricostruzione | Rituale 4 - Ricostruzione Molecolare -->
-                <article class="ritual-card" data-category="cura" data-id="ricostruzione-k18" data-name="Trattamento Molecolare Bond-Repair" data-duration="30" data-price-senior="60" data-price-director="80">
+                <article class="ritual-card" data-orbis-section="rituale-ricostruzione" data-category="cura" data-id="ricostruzione-k18" data-name="Trattamento Molecolare Bond-Repair" data-duration="30" data-price-senior="60" data-price-director="80">
                     <div class="card-header">
                         <span class="duration-badge">30 min</span>
                         <!-- ORBIS-TITLE --><h3>Ricostruzione Molecolare</h3><!-- /ORBIS-TITLE -->
@@ -242,15 +242,15 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('ricostruzione-k18')" data-orbis-track="scheda-ricostruzione" data-orbis-label="Scheda: Ricostruzione Molecolare">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-ricostruzione" data-orbis-label="Seduta: Ricostruzione Molecolare">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('ricostruzione-k18')" data-orbis-track="scheda-ricostruzione" data-orbis-label="Scheda: Ricostruzione Molecolare">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-ricostruzione" data-orbis-label="Seduta: Ricostruzione Molecolare">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-ricostruzione -->
 
                 <!-- Card 5 -->
                 <!-- ORBIS-SECTION: rituale-facial | Rituale 5 - Flash Facial 24K -->
-                <article class="ritual-card" data-category="viso" data-id="facial-glass-skin" data-name="Bespoke Flash Facial 24K" data-duration="40" data-price-senior="90" data-price-director="120">
+                <article class="ritual-card" data-orbis-section="rituale-facial" data-category="viso" data-id="facial-glass-skin" data-name="Bespoke Flash Facial 24K" data-duration="40" data-price-senior="90" data-price-director="120">
                     <div class="card-header">
                         <span class="duration-badge">40 min</span>
                         <!-- ORBIS-TITLE --><h3>Flash Facial 24K</h3><!-- /ORBIS-TITLE -->
@@ -262,15 +262,15 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('facial-glass-skin')" data-orbis-track="scheda-facial" data-orbis-label="Scheda: Flash Facial 24K">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-facial" data-orbis-label="Seduta: Flash Facial 24K">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('facial-glass-skin')" data-orbis-track="scheda-facial" data-orbis-label="Scheda: Flash Facial 24K">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-facial" data-orbis-label="Seduta: Flash Facial 24K">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-facial -->
 
                 <!-- Card 6 -->
                 <!-- ORBIS-SECTION: rituale-laminazione | Rituale 6 - Laminazione Sguardo -->
-                <article class="ritual-card" data-category="viso" data-id="laminazione-sguardo" data-name="Laminazione Cheratina Ciglia &amp; Arcata" data-duration="50" data-price-senior="80" data-price-director="105">
+                <article class="ritual-card" data-orbis-section="rituale-laminazione" data-category="viso" data-id="laminazione-sguardo" data-name="Laminazione Cheratina Ciglia &amp; Arcata" data-duration="50" data-price-senior="80" data-price-director="105">
                     <div class="card-header">
                         <span class="duration-badge">50 min</span>
                         <!-- ORBIS-TITLE --><h3>Laminazione Sguardo</h3><!-- /ORBIS-TITLE -->
@@ -282,8 +282,8 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-text btn-info" onclick="openDrawer('laminazione-sguardo')" data-orbis-track="scheda-laminazione" data-orbis-label="Scheda: Laminazione Sguardo">Scheda Tecnica</button>
-                        <button class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-laminazione" data-orbis-label="Seduta: Laminazione Sguardo">Aggiungi</button>
+                        <button type="button" class="btn-text btn-info" onclick="openDrawer('laminazione-sguardo')" data-orbis-track="scheda-laminazione" data-orbis-label="Scheda: Laminazione Sguardo">Scheda Tecnica</button>
+                        <button type="button" class="btn btn-outline-dark btn-add" data-orbis-track="aggiungi-laminazione" data-orbis-label="Seduta: Laminazione Sguardo">Aggiungi</button>
                     </div>
                 </article>
                 <!-- /ORBIS-SECTION: rituale-laminazione -->
@@ -292,9 +292,9 @@
 
         <!-- 7. Focus: Japanese Scalp Head Spa (due.webp) -->
         <!-- ORBIS-SECTION: japanese-head-spa | Focus Japanese Head Spa -->
-        <section id="japanese-head-spa" class="feature-section">
+        <section id="japanese-head-spa" class="feature-section" data-orbis-section="japanese-head-spa">
             <div class="feature-image">
-                <!-- ORBIS-IMG --><img src="img/due.webp" alt="Cascata circolare Japanese Head Spa" loading="lazy"><!-- /ORBIS-IMG -->
+                <!-- ORBIS-IMG --><img src="img/due.webp" alt="Cascata circolare Japanese Head Spa" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
             </div>
             <div class="feature-content">
                 <!-- ORBIS-TITLE --><h2>Il Rituale più Richiesto.</h2><!-- /ORBIS-TITLE -->
@@ -311,26 +311,26 @@
 
         <!-- 8. Lookbook & Visual Proof (tre.webp, quattro.webp, cinque.webp, sei.webp) -->
         <!-- ORBIS-SECTION: lookbook | Lookbook & Portfolio -->
-        <section id="lookbook" class="lookbook-section bg-soft">
+        <section id="lookbook" class="lookbook-section bg-soft" data-orbis-section="lookbook">
             <div class="section-header">
                 <!-- ORBIS-TITLE --><h2>Portfolio &amp; Trasformazioni</h2><!-- /ORBIS-TITLE -->
                 <!-- ORBIS-DESC --><p>L'arte della correzione colore e della geometria dei volumi.</p><!-- /ORBIS-DESC -->
             </div>
             <div class="lookbook-grid">
                 <figure class="lookbook-item">
-                    <!-- ORBIS-IMG --><img src="img/tre.webp" alt="Balayage Sabbia Freddo" loading="lazy"><!-- /ORBIS-IMG -->
+                    <!-- ORBIS-IMG --><img src="img/tre.webp" alt="Balayage Sabbia Freddo" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
                     <figcaption>Balayage Sabbia Freddo</figcaption>
                 </figure>
                 <figure class="lookbook-item">
-                    <img src="img/quattro.webp" alt="Brunette Mirror Gloss" loading="lazy">
+                    <img src="img/quattro.webp" alt="Brunette Mirror Gloss" loading="lazy" decoding="async">
                     <figcaption>Brunette Mirror Gloss</figcaption>
                 </figure>
                 <figure class="lookbook-item crop-left">
-                    <img src="img/cinque.webp" alt="Taglio Sartoriale" loading="lazy">
+                    <img src="img/cinque.webp" alt="Taglio Sartoriale" loading="lazy" decoding="async">
                     <figcaption>Taglio Sartoriale &amp; Texture</figcaption>
                 </figure>
                 <figure class="lookbook-item">
-                    <img src="img/sei.webp" alt="Facial Glass Skin 24K" loading="lazy">
+                    <img src="img/sei.webp" alt="Facial Glass Skin 24K" loading="lazy" decoding="async">
                     <figcaption>Facial Glass Skin 24K</figcaption>
                 </figure>
             </div>
@@ -339,17 +339,17 @@
 
         <!-- 9. Private Suite & Bottega (otto.webp, nove.webp) -->
         <!-- ORBIS-SECTION: private-suite | VIP Private Cabine & Bottega -->
-        <section id="private-suite" class="suite-section">
+        <section id="private-suite" class="suite-section" data-orbis-section="private-suite">
             <div class="suite-grid">
                 <div class="suite-box text-box">
                     <!-- ORBIS-TITLE --><h2>VIP Private Cabine</h2><!-- /ORBIS-TITLE -->
                     <!-- ORBIS-DESC --><p>Per chi esige privacy totale, lavora in smart working durante il tempo di posa del colore o desidera eseguire trattamenti combinati (es. capelli + viso simultaneamente). Uno spazio insonorizzato ad uso esclusivo.</p><!-- /ORBIS-DESC -->
                 </div>
                 <div class="suite-box image-box">
-                    <!-- ORBIS-IMG --><img src="img/otto.webp" alt="Cabina Privata VIP" loading="lazy"><!-- /ORBIS-IMG -->
+                    <!-- ORBIS-IMG --><img src="img/otto.webp" alt="Cabina Privata VIP" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
                 </div>
                 <div class="suite-box image-box">
-                    <img src="img/nove.webp" alt="Flaconi Bio-Tech in Vetro Ambrato" loading="lazy">
+                    <img src="img/nove.webp" alt="Flaconi Bio-Tech in Vetro Ambrato" loading="lazy" decoding="async">
                 </div>
                 <div class="suite-box text-box">
                     <h2>La Bottega Botanica</h2>
@@ -361,7 +361,7 @@
 
         <!-- 10. Social Proof & Notorietà — Fondo Salvia Notturno Vellutato -->
         <!-- ORBIS-SECTION: social-proof | Recensioni & Notorietà -->
-        <section id="social-proof" class="social-section bg-sage-deep text-inverse">
+        <section id="social-proof" class="social-section bg-sage-deep text-inverse" data-orbis-section="social-proof">
             <div class="social-container">
                 <div class="rating-badge">
                     <span class="stars">★★★★★</span>
@@ -376,7 +376,7 @@
 
         <!-- 11. Logistica & Parcheggio -->
         <!-- ORBIS-SECTION: logistica | Orari, Parcheggio & Mappa -->
-        <section id="logistica" class="logistics-section">
+        <section id="logistica" class="logistics-section" data-orbis-section="logistica">
             <div class="logistics-container">
                 <div class="logistics-info">
                     <!-- ORBIS-TITLE --><h2>Orari &amp; Logistica</h2><!-- /ORBIS-TITLE -->
@@ -401,7 +401,7 @@
 
     <!-- Footer Ufficiale -->
     <!-- ORBIS-SECTION: footer | Footer & Note Legali -->
-    <footer class="site-footer bg-dark-surface text-inverse">
+    <footer class="site-footer bg-dark-surface text-inverse" data-orbis-section="footer">
         <div class="footer-content">
             <!-- ORBIS-TITLE --><div class="footer-brand">MAISON BRERA</div><!-- /ORBIS-TITLE -->
             <!-- ORBIS-DESC --><p>P.IVA 12345678901 • Cod. CIR 987654321</p>
@@ -429,23 +429,23 @@
                 <span class="total-price" id="session-total">€ 0</span>
             </div>
         </div>
-        <button id="btn-open-booking" class="btn btn-primary" data-orbis-track="cta-apri-prenotazione" data-orbis-label="Vassoio Seduta: Prenota Slot">Prenota Slot</button>
+        <button type="button" id="btn-open-booking" class="btn btn-primary" data-orbis-track="cta-apri-prenotazione" data-orbis-label="Vassoio Seduta: Prenota Slot">Prenota Slot</button>
     </div>
 
-    <!-- Modale di Prenotazione (Generatore WhatsApp) -->
-    <div id="booking-modal" class="modal hidden">
+    <!-- Modale di Prenotazione (Generatore WhatsApp & Email) -->
+    <div id="booking-modal" class="modal hidden" aria-hidden="true">
         <div class="modal-overlay" id="modal-overlay"></div>
         <div class="modal-content">
-            <button id="close-modal" class="btn-close" aria-label="Chiudi modale">×</button>
+            <button type="button" id="close-modal" class="btn-close" aria-label="Chiudi modale">×</button>
             <h2>Riserva il tuo Slot Anti-Attesa</h2>
             <p class="modal-subtitle">Conferma i dettagli per generare la richiesta prioritaria.</p>
-            
+
             <form id="booking-form" class="booking-form">
                 <div class="form-group">
                     <label for="guest-name">Nome e Cognome</label>
                     <input type="text" id="guest-name" required placeholder="Es. Ludovica Visconti">
                 </div>
-                
+
                 <div class="form-row">
                     <div class="form-group">
                         <label for="booking-date">Data Desiderata</label>
@@ -482,21 +482,21 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-whatsapp w-100" data-orbis-track="conversion-brera-whatsapp" data-orbis-label="Conversione: Prenotazione WhatsApp">
+                <button type="submit" class="btn btn-whatsapp w-100">
                     <span class="wa-icon">✆</span> Conferma e Invia su WhatsApp
                 </button>
-                <button type="button" class="btn btn-text w-100 mt-2" data-orbis-track="conversion-brera-email" data-orbis-label="Conversione: Richiesta Email">Oppure invia richiesta via Email</button>
+                <button type="button" id="btn-send-email-booking" class="btn btn-text w-100 mt-2">Oppure invia richiesta via Email</button>
             </form>
         </div>
     </div>
 
     <!-- Cassetto Off-Canvas "Scheda Rituale" -->
-    <div id="ritual-drawer" class="drawer hidden">
+    <div id="ritual-drawer" class="drawer hidden" aria-hidden="true">
         <div class="drawer-overlay" id="drawer-overlay"></div>
         <div class="drawer-panel">
             <div class="drawer-header">
                 <h3 id="drawer-title">Nome Trattamento</h3>
-                <button id="close-drawer" class="btn-close" aria-label="Chiudi scheda tecnica">×</button>
+                <button type="button" id="close-drawer" class="btn-close" aria-label="Chiudi scheda tecnica">×</button>
             </div>
             <div class="drawer-body">
                 <div class="drawer-section">
@@ -513,14 +513,14 @@
                 </div>
             </div>
             <div class="drawer-footer">
-                <button id="drawer-btn-add" class="btn btn-primary w-100" data-orbis-track="drawer-aggiungi-rituale" data-orbis-label="Scheda Tecnica: Aggiungi alla Seduta">Aggiungi alla Seduta</button>
+                <button type="button" id="drawer-btn-add" class="btn btn-primary w-100" data-orbis-track="drawer-aggiungi-rituale" data-orbis-label="Scheda Tecnica: Aggiungi alla Seduta">Aggiungi alla Seduta</button>
             </div>
         </div>
     </div>
 
     <!-- Script Leaflet (Mappa) -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <!-- Script App -->
-    <script src="js/app.js"></script>
+    <script src="js/app.js" defer></script>
 </body>
 </html>
