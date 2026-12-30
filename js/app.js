@@ -1,77 +1,120 @@
 /**
  * MAISON BRERA — APP ENGINE (JavaScript ES6+)
  * File: js/app.js
- * 
+ *
  * Moduli inclusi:
  * 0. Orbis Privacy-First Analytics Engine (Zero Cookie, Zero IP, GDPR-Free)
- * 1. RAM Preloader per asset WebP (da uno.webp a nove.webp)
+ * 1. RAM Preloader per asset WebP reali della pagina
  * 2. Gestione Tier Pricing (Senior vs. Artistic Director)
  * 3. Session Engine (Vassoio Fluttuante, calcolo tempi e prezzi)
  * 4. Diagnostic Advisor 2.0 (Quiz a step e prescrizione)
  * 5. Filtri Categorie
  * 6. Off-Canvas Drawer (Schede Tecniche Rituali)
- * 7. Modale Prenotazione & Generatore Deep-Link WhatsApp
+ * 7. Modale Prenotazione & Generatore Deep-Link WhatsApp + Email
  * 8. Navigazione Mobile
  * 9. Mappa Interattiva (Leaflet.js + OpenStreetMap Libero Zero-API-Key)
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Numero WhatsApp ufficiale dell'Atelier
     const ATELIER_WHATSAPP_NUMBER = "390212345678";
+    const ATELIER_EMAIL_ADDRESS = "atelier@maisonbrera.it";
 
     /* ==========================================================================
        0. ORBIS PRIVACY-FIRST ANALYTICS ENGINE (Zero Cookie • Zero IP • GDPR-Free)
        ========================================================================== */
     const ORBIS_ANALYTICS = (() => {
-        const ENDPOINT = "https://smith-anchor-untoasted.ngrok-free.dev/api/v1/analytics/hit";
+        const ENDPOINT = "https://api.siteconsoleorbis.com/api/v1/analytics/hit";
         const SITE_ID = document.body.getAttribute("data-orbis-site") || "orbis-style";
         const DWELL_MS = 2000; // Soglia minima di permanenza visiva (2 secondi)
         const trackedSessionKeys = new Set();
 
+        function hasSessionFlag(key) {
+            if (trackedSessionKeys.has(key)) return true;
+            try {
+                if (window.sessionStorage && sessionStorage.getItem(key) === "1") {
+                    trackedSessionKeys.add(key);
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        function setSessionFlag(key) {
+            trackedSessionKeys.add(key);
+            try {
+                if (window.sessionStorage) sessionStorage.setItem(key, "1");
+            } catch (_) {}
+        }
+
         function sendPulse(eventType, targetId, label = "") {
             if (!SITE_ID || !targetId) return;
-            const params = new URLSearchParams({
+            const payload = JSON.stringify({
                 site_id: SITE_ID,
                 event_type: eventType,
-                target_id: targetId
+                target_id: targetId,
+                label: label || ""
             });
-            if (label) params.set("label", label);
 
-            const url = `${ENDPOINT}?${params.toString()}`;
             try {
-                fetch(url, {
+                fetch(ENDPOINT, {
                     method: "POST",
+                    mode: "cors",
                     keepalive: true,
-                    headers: { "ngrok-skip-browser-warning": "true" }
-                }).catch(() => {});
+                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                    body: payload
+                }).catch(() => {
+                    if (navigator.sendBeacon) {
+                        try {
+                            navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+                        } catch (_) {}
+                    }
+                });
             } catch (_) {
-                if (navigator.sendBeacon) navigator.sendBeacon(url);
+                if (navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+                    } catch (_) {}
+                }
             }
         }
 
-        function trackPageView(pageName) {
-            const cleanPage = (pageName || window.location.pathname.split("/").pop() || "index.html").trim();
+        function trackPageView() {
+            const lastSeg = (window.location.pathname.split("/").pop() || "").trim();
+            const cleanPage = lastSeg.toLowerCase().endsWith(".html") ? lastSeg : "index.html";
             const dedupKey = `orbis_pv_${SITE_ID}_${cleanPage}`;
-            if (sessionStorage.getItem(dedupKey)) return;
-            sessionStorage.setItem(dedupKey, "1");
+            if (hasSessionFlag(dedupKey)) return;
+            setSessionFlag(dedupKey);
             sendPulse("page_view", cleanPage);
         }
 
         function observeScrollSections() {
-            const sections = document.querySelectorAll("section[id], [data-orbis-section]");
+            const explicitSections = Array.from(document.querySelectorAll("[data-orbis-section]"));
+            const fallbackSections = Array.from(document.querySelectorAll("section[id]")).filter(
+                (sec) => !sec.hasAttribute("data-orbis-section") && !sec.querySelector("[data-orbis-section]")
+            );
+            const sections = [...explicitSections, ...fallbackSections];
             if (!sections.length || !("IntersectionObserver" in window)) return;
 
             const activeTimers = new Map();
             const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    const secId = entry.target.getAttribute("data-orbis-section") || entry.target.id;
-                    if (!secId) return;
+                const viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
 
-                    if (entry.isIntersecting) {
-                        if (trackedSessionKeys.has(`sec_${secId}`) || activeTimers.has(secId)) return;
+                entries.forEach((entry) => {
+                    const secId = (entry.target.getAttribute("data-orbis-section") || entry.target.id || "").trim();
+                    if (!secId) return;
+                    const secKey = `orbis_sec_${SITE_ID}_${secId}`;
+
+                    const isMeaningfullyVisible = entry.isIntersecting && (
+                        entry.intersectionRatio >= 0.35 ||
+                        (entry.intersectionRect && entry.intersectionRect.height >= viewportH * 0.45)
+                    );
+
+                    if (isMeaningfullyVisible) {
+                        if (hasSessionFlag(secKey) || activeTimers.has(secId)) return;
                         const timerId = setTimeout(() => {
-                            trackedSessionKeys.add(`sec_${secId}`);
                             activeTimers.delete(secId);
+                            if (hasSessionFlag(secKey)) return;
+                            setSessionFlag(secKey);
                             sendPulse("section_view", secId);
                         }, DWELL_MS);
                         activeTimers.set(secId, timerId);
@@ -80,24 +123,19 @@ document.addEventListener("DOMContentLoaded", () => {
                         activeTimers.delete(secId);
                     }
                 });
-            }, { threshold: 0.35 });
+            }, { threshold: [0.15, 0.35] });
 
             sections.forEach((sec) => observer.observe(sec));
         }
 
         function bindClickTracking() {
             document.addEventListener("click", (e) => {
-                const virtualPageEl = e.target.closest("[data-orbis-page]");
-                if (virtualPageEl) {
-                    trackPageView(virtualPageEl.getAttribute("data-orbis-page"));
-                }
-
                 const trackEl = e.target.closest("[data-orbis-track]");
-                if (trackEl) {
-                    const trackId = trackEl.getAttribute("data-orbis-track");
-                    const trackLabel = trackEl.getAttribute("data-orbis-label") || trackEl.textContent.trim().slice(0, 60);
-                    sendPulse("track_click", trackId, trackLabel);
-                }
+                if (!trackEl) return;
+                const trackId = (trackEl.getAttribute("data-orbis-track") || "").trim();
+                if (!trackId) return;
+                const trackLabel = (trackEl.getAttribute("data-orbis-label") || trackEl.textContent || "").trim().slice(0, 80);
+                sendPulse("track_click", trackId, trackLabel);
             });
         }
 
@@ -116,27 +154,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ORBIS_ANALYTICS.init();
 
     /* ==========================================================================
-       1. RAM PRELOADER (Asset numerati da uno.webp a nove.webp)
+       1. RAM PRELOADER (Asset WebP effettivamente presenti nella pagina)
        ========================================================================== */
-    const imageCatalog = [
-        "img/uno.webp",
-        "img/due.webp",
-        "img/tre.webp",
-        "img/quattro.webp",
-        "img/cinque.webp",
-        "img/sei.webp",
-        "img/sette.webp",
-        "img/otto.webp",
-        "img/nove.webp"
-    ];
-
-    const preloadImages = (urls) => {
-        urls.forEach((url) => {
-            const img = new Image();
-            img.src = url;
-        });
-    };
-    preloadImages(imageCatalog);
+    const preloadKeys = ["uno", "due", "tre", "quattro", "cinque", "sei", "otto", "nove"];
+    preloadKeys.forEach((name) => {
+        const img = new Image();
+        img.src = `img/${name}.webp`;
+    });
 
     /* ==========================================================================
        DATABASE SCHEDE TECNICHE (Drawer Laterale)
@@ -184,8 +208,8 @@ document.addEventListener("DOMContentLoaded", () => {
        STATO APPLICATIVO GLOBALE
        ========================================================================== */
     const appState = {
-        stylistTier: "senior", // "senior" oppure "director"
-        sessionItems: new Map(), // key: id, value: { id, name, duration, priceSenior, priceDirector }
+        stylistTier: "senior",
+        sessionItems: new Map(),
         activeDrawerId: null
     };
 
@@ -208,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCloseModal = document.getElementById("close-modal");
     const bookingForm = document.getElementById("booking-form");
     const bookingDateInput = document.getElementById("booking-date");
+    const btnSendEmailBooking = document.getElementById("btn-send-email-booking");
     const summaryRitualsList = document.getElementById("summary-rituals-list");
     const summaryDuration = document.getElementById("summary-duration");
     const summaryStylist = document.getElementById("summary-stylist");
@@ -222,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const drawerBtnAdd = document.getElementById("drawer-btn-add");
 
     /* ==========================================================================
-       UTILITY: FORMATTAZIONE TEMPO
+       UTILITY: FORMATTAZIONE TEMPO & DATA LOCALE
        ========================================================================== */
     const formatMinutesToHours = (totalMinutes) => {
         if (totalMinutes === 0) return "0 min";
@@ -231,6 +256,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hours === 0) return `${minutes} min`;
         if (minutes === 0) return `${hours}h`;
         return `${hours}h ${minutes}m`;
+    };
+
+    const getLocalTodayIso = () => {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const syncBodyOverflow = () => {
+        const modalOpen = bookingModal && !bookingModal.classList.contains("hidden");
+        const drawerOpen = drawer && !drawer.classList.contains("hidden");
+        document.body.style.overflow = (modalOpen || drawerOpen) ? "hidden" : "";
     };
 
     /* ==========================================================================
@@ -242,7 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const price = appState.stylistTier === "director"
                 ? card.dataset.priceDirector
                 : card.dataset.priceSenior;
-            
+
             if (priceElement) {
                 priceElement.textContent = `€ ${price}`;
             }
@@ -254,13 +293,13 @@ document.addEventListener("DOMContentLoaded", () => {
         stylistToggle.addEventListener("change", (e) => {
             if (e.target.checked) {
                 appState.stylistTier = "director";
-                labelSenior.classList.remove("active");
-                labelDirector.classList.add("active");
+                if (labelSenior) labelSenior.classList.remove("active");
+                if (labelDirector) labelDirector.classList.add("active");
                 ORBIS_ANALYTICS.trackCustom("listino-artistic-director", "Listino: Artistic Director");
             } else {
                 appState.stylistTier = "senior";
-                labelDirector.classList.remove("active");
-                labelSenior.classList.add("active");
+                if (labelDirector) labelDirector.classList.remove("active");
+                if (labelSenior) labelSenior.classList.add("active");
                 ORBIS_ANALYTICS.trackCustom("listino-senior-stylist", "Listino: Senior Stylist");
             }
             updatePricesDisplay();
@@ -280,13 +319,15 @@ document.addEventListener("DOMContentLoaded", () => {
             cumulativePrice += appState.stylistTier === "director" ? item.priceDirector : item.priceSenior;
         });
 
-        if (count > 0) {
-            floatingBar.classList.remove("hidden");
-            sessionCount.textContent = count;
-            sessionTime.textContent = formatMinutesToHours(cumulativeMinutes);
-            sessionTotal.textContent = `€ ${cumulativePrice}`;
-        } else {
-            floatingBar.classList.add("hidden");
+        if (floatingBar) {
+            if (count > 0) {
+                floatingBar.classList.remove("hidden");
+                if (sessionCount) sessionCount.textContent = String(count);
+                if (sessionTime) sessionTime.textContent = formatMinutesToHours(cumulativeMinutes);
+                if (sessionTotal) sessionTotal.textContent = `€ ${cumulativePrice}`;
+            } else {
+                floatingBar.classList.add("hidden");
+            }
         }
 
         cards.forEach((card) => {
@@ -307,7 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        if (appState.activeDrawerId) {
+        if (appState.activeDrawerId && drawerBtnAdd) {
             if (appState.sessionItems.has(appState.activeDrawerId)) {
                 drawerBtnAdd.textContent = "Rimuovi dalla Seduta";
                 drawerBtnAdd.classList.replace("btn-primary", "btn-outline-dark");
@@ -344,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ==========================================================================
-       4. DIAGNOSTIC ADVISOR 2.0 (Quiz a step)
+       4. DIAGNOSTIC ADVISOR 2.0 (Quiz a step con tracciamento statico Console)
        ========================================================================== */
     const step1 = document.getElementById("step-1");
     const step2 = document.getElementById("step-2");
@@ -358,7 +399,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let prescribedIds = [];
 
     const handleGoalSelection = (e) => {
-        const goal = e.target.dataset.goal;
+        const btn = e.target.closest("[data-goal]");
+        if (!btn) return;
+        const goal = btn.dataset.goal;
         if (!goal) return;
         quizAnswers.goal = goal;
 
@@ -373,28 +416,32 @@ document.addEventListener("DOMContentLoaded", () => {
             prescribedIds = ["balayage-signature", "ricostruzione-k18"];
             verdictTitle.textContent = "Schiaritura Couture & Rigenerazione Peptidica";
             verdictDesc.textContent = "Protocollo ad alta precisione per ottenere biondi sabbia puri e freddi proteggendo i ponti cheratinici tramite K18 Bond-Repair.";
+            ORBIS_ANALYTICS.trackCustom("quiz-verdetto-luce", "Quiz: Schiaritura Couture & Peptidi");
         } else if (goal === "detox" || state === "sensibile") {
             prescribedIds = ["japanese-head-spa", "taglio-architettonico"];
             verdictTitle.textContent = "Scalp Detox Ozonato & Taglio Sartoriale";
             verdictDesc.textContent = "Riequilibrio completo del microbioma cutaneo con idro-cascata shiatsu e ridefinizione della linea morfologica a forbice calda.";
+            ORBIS_ANALYTICS.trackCustom("quiz-verdetto-detox", "Quiz: Scalp Detox & Taglio Sartoriale");
         } else if (goal === "rigenerazione") {
             prescribedIds = ["ricostruzione-k18", "taglio-architettonico"];
             verdictTitle.textContent = "Riconnessione Molecolare & Sigillatura Punte";
             verdictDesc.textContent = "Terapia intensiva biomimetica per capelli devitalizzati da precedenti schiariture, abbinata all'eliminazione delle punte sdoppiate.";
+            ORBIS_ANALYTICS.trackCustom("quiz-verdetto-rigenerazione", "Quiz: Riconnessione Molecolare");
         } else {
             prescribedIds = ["facial-glass-skin", "laminazione-sguardo"];
             verdictTitle.textContent = "Glow 24K Glass Skin & Sguardo Haute-Couture";
             verdictDesc.textContent = "Protocollo simultaneo viso-sguardo: luminosità ad assorbimento dermico immediato e definizione permanente dell'arcata sopracciliare.";
+            ORBIS_ANALYTICS.trackCustom("quiz-verdetto-glow", "Quiz: Glow 24K & Sguardo");
         }
-
-        ORBIS_ANALYTICS.trackCustom(`quiz-verdetto-${goal || "generico"}`, `Quiz Completato: ${verdictTitle.textContent}`);
 
         step2.classList.add("hidden");
         step3.classList.remove("hidden");
     };
 
     const handleStateSelection = (e) => {
-        const state = e.target.dataset.state;
+        const btn = e.target.closest("[data-state]");
+        if (!btn) return;
+        const state = btn.dataset.state;
         if (!state) return;
         quizAnswers.state = state;
         calculateVerdict();
@@ -423,7 +470,8 @@ document.addEventListener("DOMContentLoaded", () => {
             btnApplyVerdict.textContent = "✓ Protocollo Aggiunto!";
             setTimeout(() => {
                 btnApplyVerdict.textContent = "Aggiungi Protocollo alla Seduta";
-                document.getElementById("menu-rituali").scrollIntoView({ behavior: "smooth" });
+                const ritualsSec = document.getElementById("menu-rituali");
+                if (ritualsSec) ritualsSec.scrollIntoView({ behavior: "smooth" });
             }, 800);
         });
     }
@@ -449,8 +497,6 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.classList.add("active");
 
             const filterValue = btn.dataset.filter;
-            ORBIS_ANALYTICS.trackCustom(`filtro-rituali-${filterValue}`, `Filtro Rituali: ${btn.textContent.trim()}`);
-
             cards.forEach((card) => {
                 if (filterValue === "all" || card.dataset.category === filterValue) {
                     card.style.display = "flex";
@@ -466,23 +512,26 @@ document.addEventListener("DOMContentLoaded", () => {
        ========================================================================== */
     window.openDrawer = (ritualId) => {
         const data = ritualDetails[ritualId];
-        if (!data) return;
+        if (!data || !drawer) return;
 
         appState.activeDrawerId = ritualId;
-        drawerTitle.textContent = data.title;
-        drawerIngredients.textContent = data.ingredients;
-        drawerProtocol.textContent = data.protocol;
-        drawerMaintenance.textContent = data.maintenance;
+        if (drawerTitle) drawerTitle.textContent = data.title;
+        if (drawerIngredients) drawerIngredients.textContent = data.ingredients;
+        if (drawerProtocol) drawerProtocol.textContent = data.protocol;
+        if (drawerMaintenance) drawerMaintenance.textContent = data.maintenance;
 
         drawer.classList.remove("hidden");
-        document.body.style.overflow = "hidden";
+        drawer.setAttribute("aria-hidden", "false");
+        syncBodyOverflow();
         updateSessionTrayUI();
     };
 
     const closeDrawer = () => {
+        if (!drawer) return;
         drawer.classList.add("hidden");
-        document.body.style.overflow = "";
+        drawer.setAttribute("aria-hidden", "true");
         appState.activeDrawerId = null;
+        syncBodyOverflow();
     };
 
     if (btnCloseDrawer) btnCloseDrawer.addEventListener("click", closeDrawer);
@@ -506,66 +555,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ==========================================================================
-       7. MODALE PRENOTAZIONE & DEEP-LINK WHATSAPP
+       7. MODALE PRENOTAZIONE & DEEP-LINK WHATSAPP / EMAIL
        ========================================================================== */
-    const openBookingModal = () => {
-        if (appState.sessionItems.size === 0) return;
+    const buildBookingRequestMessage = () => {
+        const guestName = (document.getElementById("guest-name")?.value || "").trim();
+        const bookingDate = document.getElementById("booking-date")?.value || "";
+        const bookingTime = document.getElementById("booking-time")?.value || "";
+        const welcomeDrink = document.getElementById("welcome-drink")?.value || "";
 
-        const todayStr = new Date().toISOString().split("T")[0];
-        if (bookingDateInput) {
-            bookingDateInput.min = todayStr;
-            if (!bookingDateInput.value) bookingDateInput.value = todayStr;
-        }
-
-        summaryRitualsList.innerHTML = "";
         let totalMinutes = 0;
+        let totalPrice = 0;
+        let ritualsText = "";
 
         appState.sessionItems.forEach((item) => {
             totalMinutes += item.duration;
-            const li = document.createElement("li");
-            li.textContent = `• ${item.name} (${item.duration} min)`;
-            summaryRitualsList.appendChild(li);
+            totalPrice += appState.stylistTier === "director" ? item.priceDirector : item.priceSenior;
+            ritualsText += `• ${item.name} (${item.duration} min)\n`;
         });
 
-        summaryDuration.textContent = formatMinutesToHours(totalMinutes);
-        summaryStylist.textContent = appState.stylistTier === "director" ? "Artistic Director" : "Senior Stylist";
+        const stylistTitle = appState.stylistTier === "director" ? "Artistic Director" : "Senior Stylist";
+        const formattedDuration = formatMinutesToHours(totalMinutes);
 
-        bookingModal.classList.remove("hidden");
-        document.body.style.overflow = "hidden";
-    };
-
-    const closeModal = () => {
-        bookingModal.classList.add("hidden");
-        document.body.style.overflow = "";
-    };
-
-    if (btnOpenBooking) btnOpenBooking.addEventListener("click", openBookingModal);
-    if (btnCloseModal) btnCloseModal.addEventListener("click", closeModal);
-    if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
-
-    if (bookingForm) {
-        bookingForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-
-            const guestName = document.getElementById("guest-name").value.trim();
-            const bookingDate = document.getElementById("booking-date").value;
-            const bookingTime = document.getElementById("booking-time").value;
-            const welcomeDrink = document.getElementById("welcome-drink").value;
-
-            let totalMinutes = 0;
-            let totalPrice = 0;
-            let ritualsText = "";
-
-            appState.sessionItems.forEach((item) => {
-                totalMinutes += item.duration;
-                totalPrice += appState.stylistTier === "director" ? item.priceDirector : item.priceSenior;
-                ritualsText += `• ${item.name} (${item.duration} min)\n`;
-            });
-
-            const stylistTitle = appState.stylistTier === "director" ? "Artistic Director" : "Senior Stylist";
-            const formattedDuration = formatMinutesToHours(totalMinutes);
-
-            const message = 
+        const bodyText =
 `RICHIESTA APPUNTAMENTO PRIVATO — MAISON BRERA
 ───────────────────────────
 Ospite: ${guestName}
@@ -582,58 +593,151 @@ DETTAGLI SEDUTA:
 
 Desidero verificare la disponibilità della postazione e confermare lo slot riservato con analisi tricotest 200x inclusa.`;
 
-            const encodedMessage = encodeURIComponent(message);
-            const whatsappUrl = `https://wa.me/${ATELIER_WHATSAPP_NUMBER}?text=${encodedMessage}`;
+        return { guestName, bookingDate, bodyText };
+    };
 
-            window.open(whatsappUrl, "_blank");
+    const openBookingModal = () => {
+        if (appState.sessionItems.size === 0 || !bookingModal) return;
+
+        const todayStr = getLocalTodayIso();
+        if (bookingDateInput) {
+            bookingDateInput.min = todayStr;
+            if (!bookingDateInput.value) bookingDateInput.value = todayStr;
+        }
+
+        if (summaryRitualsList) summaryRitualsList.innerHTML = "";
+        let totalMinutes = 0;
+
+        appState.sessionItems.forEach((item) => {
+            totalMinutes += item.duration;
+            if (summaryRitualsList) {
+                const li = document.createElement("li");
+                li.textContent = `• ${item.name} (${item.duration} min)`;
+                summaryRitualsList.appendChild(li);
+            }
+        });
+
+        if (summaryDuration) summaryDuration.textContent = formatMinutesToHours(totalMinutes);
+        if (summaryStylist) {
+            summaryStylist.textContent = appState.stylistTier === "director" ? "Artistic Director" : "Senior Stylist";
+        }
+
+        bookingModal.classList.remove("hidden");
+        bookingModal.setAttribute("aria-hidden", "false");
+        syncBodyOverflow();
+    };
+
+    const closeModal = () => {
+        if (!bookingModal) return;
+        bookingModal.classList.add("hidden");
+        bookingModal.setAttribute("aria-hidden", "true");
+        syncBodyOverflow();
+    };
+
+    if (btnOpenBooking) btnOpenBooking.addEventListener("click", openBookingModal);
+    if (btnCloseModal) btnCloseModal.addEventListener("click", closeModal);
+    if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
+
+    if (bookingForm) {
+        bookingForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            ORBIS_ANALYTICS.trackCustom("conversion-brera-whatsapp", "Conversione: Prenotazione WhatsApp");
+
+            const { bodyText } = buildBookingRequestMessage();
+            const whatsappUrl = `https://wa.me/${ATELIER_WHATSAPP_NUMBER}?text=${encodeURIComponent(bodyText)}`;
+
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+            closeModal();
+        });
+    }
+
+    if (btnSendEmailBooking && bookingForm) {
+        btnSendEmailBooking.addEventListener("click", () => {
+            if (!bookingForm.reportValidity()) return;
+
+            ORBIS_ANALYTICS.trackCustom("conversion-brera-email", "Conversione: Richiesta Email");
+
+            const { guestName, bookingDate, bodyText } = buildBookingRequestMessage();
+            const subject = `Richiesta Appuntamento Maison Brera — ${guestName} (${bookingDate})`;
+            const mailtoUrl = `mailto:${ATELIER_EMAIL_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+            window.location.href = mailtoUrl;
             closeModal();
         });
     }
 
     /* ==========================================================================
-       8. GESTIONE MENU MOBILE (TOGGLE)
+       8. GESTIONE MENU MOBILE (TOGGLE & RIPRISTINO DESKTOP)
        ========================================================================== */
     const mobileMenuBtn = document.getElementById("mobile-menu-btn");
     const mainNav = document.querySelector(".main-nav");
 
+    const resetMobileNavInlineStyles = () => {
+        if (!mainNav) return;
+        mainNav.removeAttribute("style");
+        const ul = mainNav.querySelector("ul");
+        if (ul) ul.removeAttribute("style");
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
+    };
+
     if (mobileMenuBtn && mainNav) {
         mobileMenuBtn.addEventListener("click", () => {
             const isVisible = mainNav.style.display === "block";
-            mainNav.style.display = isVisible ? "none" : "block";
-
-            if (!isVisible) {
-                mainNav.style.position = "absolute";
-                mainNav.style.top = "100%";
-                mainNav.style.left = "0";
-                mainNav.style.width = "100%";
-                mainNav.style.backgroundColor = "var(--bg-canvas)";
-                mainNav.style.padding = "2rem 1.5rem";
-                mainNav.style.borderBottom = "1px solid var(--border-soft)";
-                mainNav.style.boxShadow = "var(--shadow-lift)";
-                
-                const ul = mainNav.querySelector("ul");
-                if (ul) {
-                    ul.style.flexDirection = "column";
-                    ul.style.gap = "1.25rem";
-                }
+            if (isVisible) {
+                resetMobileNavInlineStyles();
+                return;
             }
+
+            mainNav.style.display = "block";
+            mainNav.style.position = "absolute";
+            mainNav.style.top = "100%";
+            mainNav.style.left = "0";
+            mainNav.style.width = "100%";
+            mainNav.style.backgroundColor = "var(--bg-canvas)";
+            mainNav.style.padding = "2rem 1.5rem";
+            mainNav.style.borderBottom = "1px solid var(--border-soft)";
+            mainNav.style.boxShadow = "var(--shadow-lift)";
+
+            const ul = mainNav.querySelector("ul");
+            if (ul) {
+                ul.style.flexDirection = "column";
+                ul.style.gap = "1.25rem";
+            }
+            mobileMenuBtn.setAttribute("aria-expanded", "true");
         });
 
         mainNav.querySelectorAll("a").forEach((link) => {
             link.addEventListener("click", () => {
                 if (window.innerWidth <= 768) {
-                    mainNav.style.display = "none";
+                    resetMobileNavInlineStyles();
                 }
             });
         });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 768 && mainNav.hasAttribute("style")) {
+                resetMobileNavInlineStyles();
+            }
+        });
     }
 
+    window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (bookingModal && !bookingModal.classList.contains("hidden")) {
+            closeModal();
+        } else if (drawer && !drawer.classList.contains("hidden")) {
+            closeDrawer();
+        } else if (mainNav && mainNav.style.display === "block") {
+            resetMobileNavInlineStyles();
+        }
+    });
+
     /* ==========================================================================
-       9. MAPPA INTERATTIVA (OpenStreetMap 100% Libera, Zero Requisiti API Key)
+       9. MAPPA INTERATTIVA (OpenStreetMap Libera, Zero API Key)
        ========================================================================== */
     const mapElement = document.getElementById("atelier-map");
     if (mapElement && typeof L !== "undefined") {
-        // Coordinate Via Brera 18, Milano
         const breraCoords = [45.4719, 9.1884];
 
         const map = L.map("atelier-map", {
@@ -643,21 +747,19 @@ Desidero verificare la disponibilità della postazione e confermare lo slot rise
             zoomControl: true
         });
 
-        // Layer universale OpenStreetMap (nessuna API key richiesta, illimitato e affidabile)
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
             maxZoom: 19
         }).addTo(map);
 
-        // Pin personalizzato in stile oro champagne & salvia scuro
         const customPin = L.divIcon({
             className: "custom-map-pin",
             html: `<div style="
-                width: 16px; 
-                height: 16px; 
-                background: #c8a96e; 
-                border-radius: 50%; 
-                border: 3px solid #1e2b27; 
+                width: 16px;
+                height: 16px;
+                background: #c8a96e;
+                border-radius: 50%;
+                border: 3px solid #1e2b27;
                 box-shadow: 0 0 12px rgba(200, 169, 110, 0.85);
             "></div>`,
             iconSize: [20, 20],
