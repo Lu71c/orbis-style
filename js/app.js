@@ -5,7 +5,7 @@
  * Moduli inclusi:
  * 0. Orbis Privacy-First Analytics Engine (Zero Cookie, Zero IP, GDPR-Free)
  * 1. RAM Preloader per asset WebP reali della pagina
- * 2. Gestione Tier Pricing (Senior vs. Artistic Director)
+ * 2. Gestione Tier Pricing (Senior vs. Artistic Director) + Sync Modifica Guidata
  * 3. Session Engine (Vassoio Fluttuante, calcolo tempi e prezzi)
  * 4. Diagnostic Advisor 2.0 (Quiz a step e prescrizione)
  * 5. Filtri Categorie
@@ -48,6 +48,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function sendPulse(eventType, targetId, label = "") {
             if (!SITE_ID || !targetId) return;
+            const params = new URLSearchParams({
+                site_id: SITE_ID,
+                event_type: eventType,
+                target_id: targetId
+            });
+            if (label) params.set("label", label);
+
+            const url = `${ENDPOINT}?${params.toString()}`;
             const payload = JSON.stringify({
                 site_id: SITE_ID,
                 event_type: eventType,
@@ -56,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             try {
-                fetch(ENDPOINT, {
+                fetch(url, {
                     method: "POST",
                     mode: "cors",
                     keepalive: true,
@@ -65,22 +73,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 }).catch(() => {
                     if (navigator.sendBeacon) {
                         try {
-                            navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+                            navigator.sendBeacon(url, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
                         } catch (_) {}
                     }
                 });
             } catch (_) {
                 if (navigator.sendBeacon) {
                     try {
-                        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+                        navigator.sendBeacon(url, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
                     } catch (_) {}
                 }
             }
         }
 
         function trackPageView() {
-            const lastSeg = (window.location.pathname.split("/").pop() || "").trim();
-            const cleanPage = lastSeg.toLowerCase().endsWith(".html") ? lastSeg : "index.html";
+            const lastSeg = (window.location.pathname.split("/").filter(Boolean).pop() || "").trim();
+            const cleanPage = /\.html?$/i.test(lastSeg) ? lastSeg : "index.html";
             const dedupKey = `orbis_pv_${SITE_ID}_${cleanPage}`;
             if (hasSessionFlag(dedupKey)) return;
             setSessionFlag(dedupKey);
@@ -204,6 +212,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    const defaultCardHeadings = {
+        "balayage-signature": "Balayage Couture & Gloss",
+        "taglio-architettonico": "Taglio Sartoriale",
+        "japanese-head-spa": "Japanese Head Spa",
+        "ricostruzione-k18": "Ricostruzione Molecolare",
+        "facial-glass-skin": "Flash Facial 24K",
+        "laminazione-sguardo": "Laminazione Sguardo"
+    };
+
     /* ==========================================================================
        STATO APPLICATIVO GLOBALE
        ========================================================================== */
@@ -245,6 +262,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const drawerProtocol = document.getElementById("drawer-protocol");
     const drawerMaintenance = document.getElementById("drawer-maintenance");
     const drawerBtnAdd = document.getElementById("drawer-btn-add");
+
+    /* ==========================================================================
+       SYNC INIZIALE DA DOM (Preserva modifiche fatte con Modifica Guidata)
+       ========================================================================== */
+    cards.forEach((card) => {
+        const id = card.dataset.id;
+        const h3El = card.querySelector("h3");
+        const priceEl = card.querySelector("[data-dynamic-price]");
+
+        if (id && h3El) {
+            const currentHeading = h3El.textContent.trim();
+            if (currentHeading && defaultCardHeadings[id] && currentHeading !== defaultCardHeadings[id]) {
+                card.dataset.name = currentHeading;
+                if (ritualDetails[id]) ritualDetails[id].title = currentHeading;
+            }
+        }
+
+        if (priceEl) {
+            const domNumeric = parseInt((priceEl.textContent || "").replace(/[^\d]/g, ""), 10);
+            const attrSenior = parseInt(card.dataset.priceSenior, 10);
+            const attrDirector = parseInt(card.dataset.priceDirector, 10);
+            if (Number.isFinite(domNumeric) && domNumeric > 0 && Number.isFinite(attrSenior) && domNumeric !== attrSenior) {
+                const tierDelta = Number.isFinite(attrDirector) ? Math.max(0, attrDirector - attrSenior) : 0;
+                card.dataset.priceSenior = String(domNumeric);
+                card.dataset.priceDirector = String(domNumeric + tierDelta);
+            }
+        }
+    });
 
     /* ==========================================================================
        UTILITY: FORMATTAZIONE TEMPO & DATA LOCALE
